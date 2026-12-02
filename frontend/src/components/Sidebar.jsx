@@ -5,6 +5,8 @@ export default function Sidebar({ categories, selectedCategory, onCategoryChange
         <h2>Categories</h2>
         <div className="category-list">
           <button
+            type="button"
+            aria-pressed={selectedCategory === 'all'}
             className={selectedCategory === 'all' ? 'category-btn active' : 'category-btn'}
             onClick={() => onCategoryChange('all')}
           >
@@ -14,7 +16,9 @@ export default function Sidebar({ categories, selectedCategory, onCategoryChange
           {categories.map((cat) => (
             <button
               key={cat.id}
-              className={selectedCategory === cat.id ? 'category-btn active' : 'category-btn'}
+              type="button"
+              aria-pressed={selectedCategory === String(cat.id)}
+              className={selectedCategory === String(cat.id) ? 'category-btn active' : 'category-btn'}
               onClick={() => onCategoryChange(cat.id)}
             >
               {cat.name} ({cat.item_count || 0})
@@ -32,8 +36,8 @@ export default function Sidebar({ categories, selectedCategory, onCategoryChange
             trending.map((item) => (
               <div key={item.id} className="trending-item">
                 <h4>{item.name}</h4>
-                {item.rating > 0 && (
-                  <span className="rating">★ {item.rating.toFixed(1)}</span>
+                {Number(item.rating) > 0 && (
+                  <span className="rating">★ {Number(item.rating).toFixed(1)}</span>
                 )}
               </div>
             ))

@@ -2,7 +2,8 @@ export default function SearchBar({ value, onChange }) {
   return (
     <div className="search-bar">
       <input
-        type="text"
+        type="search"
+        aria-label="Search themes and plugins"
         placeholder="Search themes and plugins..."
         value={value}
         onChange={(e) => onChange(e.target.value)}

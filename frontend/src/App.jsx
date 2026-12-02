@@ -5,6 +5,20 @@ import SearchBar from './components/SearchBar';
 import Pagination from './components/Pagination';
 import Sidebar from './components/Sidebar';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+
+const checkApiStatus = async (setStatus) => {
+  setStatus('checking');
+  try {
+    const response = await fetch(`${API_URL}/health`);
+    if (!response.ok) throw new Error('Health check failed');
+    setStatus('online');
+  } catch (err) {
+    console.error('Error checking API health:', err);
+    setStatus('offline');
+  }
+};
+
 function App() {
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -17,68 +31,53 @@ function App() {
   const [error, setError] = useState('');
   const [apiStatus, setApiStatus] = useState('checking');
   const [sortBy, setSortBy] = useState('updated');
+  const [retryToken, setRetryToken] = useState(0);
 
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
-
-  // Fetch items
   useEffect(() => {
-    checkApiStatus();
-    fetchItems();
+    checkApiStatus(setApiStatus);
     fetchCategories();
     fetchTrending();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Fetch items on page/search/category change
+  // Keep the latest request in charge when filters change quickly.
   useEffect(() => {
-    fetchItems();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, search, selectedCategory]);
+    const controller = new AbortController();
 
-  const checkApiStatus = async () => {
-    try {
-      const response = await fetch(`${API_URL}/health`);
-      if (!response.ok) {
-        throw new Error('Health check failed');
+    const loadItems = async () => {
+      try {
+        setLoading(true);
+        setError('');
+
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: '50',
+          sort: sortBy,
+        });
+        if (search) params.set('search', search);
+        if (selectedCategory !== 'all') params.set('category', selectedCategory);
+
+        const response = await fetch(`${API_URL}/items?${params}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Failed to load items');
+
+        const data = await response.json();
+        setItems(data.items);
+        setPagination(data.pagination);
+        setApiStatus('online');
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.error('Error fetching items:', err);
+        setApiStatus('offline');
+        setError('Could not load items. Check your connection and try again.');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
-      setApiStatus('online');
-    } catch (err) {
-      console.error('Error checking API health:', err);
-      setApiStatus('offline');
-    }
-  };
+    };
 
-  const fetchItems = async () => {
-    try {
-      setLoading(true);
-      setError('');
-      let url = `${API_URL}/items?page=${page}&limit=50`;
-
-      if (search) {
-        url += `&search=${encodeURIComponent(search)}`;
-      }
-
-      if (selectedCategory !== 'all') {
-        url += `&category=${selectedCategory}`;
-      }
-
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error('Failed to load items');
-      }
-      setApiStatus('online');
-      const data = await response.json();
-
-      setItems(data.items);
-      setPagination(data.pagination);
-    } catch (err) {
-      console.error('Error fetching items:', err);
-      setApiStatus('offline');
-      setError('Could not load items. Please check that the backend is running and try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+    loadItems();
+    return () => controller.abort();
+  }, [page, search, selectedCategory, sortBy, retryToken]);
 
   const fetchCategories = async () => {
     try {
@@ -107,39 +106,16 @@ function App() {
   };
 
   const retryAll = () => {
-    checkApiStatus();
-    fetchItems();
+    checkApiStatus(setApiStatus);
+    setRetryToken((current) => current + 1);
     fetchCategories();
     fetchTrending();
   };
 
-  const getSortedItems = () => {
-    const list = [...items];
-
-    if (sortBy === 'rating') {
-      return list.sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0));
-    }
-
-    if (sortBy === 'downloads') {
-      return list.sort((a, b) => Number(b.download_count || 0) - Number(a.download_count || 0));
-    }
-
-    if (sortBy === 'name-asc') {
-      return list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-    }
-
-    if (sortBy === 'name-desc') {
-      return list.sort((a, b) => (b.name || '').localeCompare(a.name || ''));
-    }
-
-    return list;
-  };
-
-  const sortedItems = getSortedItems();
   const totalItems = pagination.total || 0;
   const categoryLabel = selectedCategory === 'all'
     ? 'All categories'
-    : categories.find((cat) => cat.id === selectedCategory)?.name || 'Filtered category';
+    : categories.find((cat) => String(cat.id) === selectedCategory)?.name || 'Filtered category';
 
   const handleSearch = (value) => {
     setSearch(value);
@@ -147,7 +123,13 @@ function App() {
   };
 
   const handleCategoryChange = (categoryId) => {
-    setSelectedCategory(categoryId);
+    setSelectedCategory(String(categoryId));
+    setPage(1);
+  };
+
+  const clearFilters = () => {
+    setSearch('');
+    setSelectedCategory('all');
     setPage(1);
   };
 
@@ -161,17 +143,21 @@ function App() {
       <header className="header">
         <div className="container">
           <div className="header-top-row">
-            <h1>WordPress Archive</h1>
+            <div>
+              <span className="eyebrow">The WordPress directory, curated</span>
+              <h1>Find your next favorite.</h1>
+            </div>
             <button
               type="button"
               className={`api-status-badge ${apiStatus}`}
-              onClick={checkApiStatus}
+              onClick={() => checkApiStatus(setApiStatus)}
               title="Click to re-check backend status"
+              aria-label={`API status: ${apiStatus}. Click to check again.`}
             >
               API {apiStatus}
             </button>
           </div>
-          <p>Curated discovery for WordPress themes and plugins</p>
+            <p>Explore standout themes and plugins, all in one place.</p>
         </div>
       </header>
 
@@ -212,21 +198,30 @@ function App() {
             </label>
           </section>
 
+          <p className="results-summary" aria-live="polite">
+            {loading ? 'Finding your next favorite…' : `Showing ${items.length ? ((page - 1) * 50) + 1 : 0}–${Math.min(page * 50, totalItems)} of ${totalItems.toLocaleString()} items`}
+          </p>
+
           {error ? (
-            <div className="error-message">
+            <div className="error-message" role="alert">
               <p>{error}</p>
               <button type="button" className="btn-retry" onClick={retryAll}>
                 Retry
               </button>
             </div>
           ) : loading ? (
-            <div className="loading">Loading...</div>
+            <div className="loading" role="status">Loading the directory…</div>
           ) : items.length === 0 ? (
-            <div className="no-results">No items found</div>
+            <div className="no-results">
+              <span className="empty-icon" aria-hidden="true">⌕</span>
+              <h2>No matches just yet</h2>
+              <p>Try a different search or clear your filters to explore the full directory.</p>
+              <button type="button" className="btn-clear" onClick={clearFilters}>Clear filters</button>
+            </div>
           ) : (
             <>
               <div className="items-grid">
-                {sortedItems.map((item) => (
+                {items.map((item) => (
                   <ItemCard key={item.id} item={item} />
                 ))}
               </div>
@@ -238,6 +233,7 @@ function App() {
               />
             </>
           )}
+          <footer className="footer-note">Made for people who love building with WordPress.</footer>
         </main>
       </div>
     </div>

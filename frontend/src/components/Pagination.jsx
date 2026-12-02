@@ -27,8 +27,9 @@ export default function Pagination({ page, pages, onPageChange }) {
   };
 
   return (
-    <div className="pagination">
+    <nav className="pagination" aria-label="Directory pages">
       <button
+        type="button"
         onClick={() => onPageChange(page - 1)}
         disabled={page === 1}
         className="btn-prev"
@@ -40,8 +41,11 @@ export default function Pagination({ page, pages, onPageChange }) {
         {getPageNumbers().map((num) => (
           <button
             key={num}
+            type="button"
             onClick={() => onPageChange(num)}
             className={num === page ? 'page-num active' : 'page-num'}
+            aria-current={num === page ? 'page' : undefined}
+            aria-label={`Page ${num}`}
           >
             {num}
           </button>
@@ -49,12 +53,13 @@ export default function Pagination({ page, pages, onPageChange }) {
       </div>
 
       <button
+        type="button"
         onClick={() => onPageChange(page + 1)}
         disabled={page === pages}
         className="btn-next"
       >
         Next
       </button>
-    </div>
+    </nav>
   );
 }

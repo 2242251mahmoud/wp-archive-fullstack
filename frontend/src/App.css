@@ -51,8 +51,18 @@
   letter-spacing: -0.02em;
 }
 
+.eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--teal-strong);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 .header p {
-  margin: 0;
+  margin: 14px 0 0;
   color: var(--muted);
   font-size: 1.04rem;
 }
@@ -213,7 +223,8 @@
 }
 
 .search-input:focus {
-  outline: none;
+  outline: 3px solid rgba(15, 118, 110, 0.2);
+  outline-offset: 2px;
   border-color: rgba(15, 118, 110, 0.45);
   box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.11);
 }
@@ -264,8 +275,15 @@
 }
 
 .sort-select:focus {
-  outline: none;
+  outline: 3px solid rgba(15, 118, 110, 0.2);
+  outline-offset: 2px;
   border-color: rgba(15, 118, 110, 0.45);
+}
+
+.results-summary {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.88rem;
 }
 
 .items-grid {
@@ -301,7 +319,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-.item-card-header h3 {
+.item-card-header h2 {
   margin: 0;
   font-family: 'Fraunces', serif;
   font-size: 1.2rem;
@@ -352,6 +370,18 @@
 
 .btn-download:hover {
   background: var(--teal-strong);
+}
+
+.btn-download:focus-visible,
+.btn-clear:focus-visible,
+.btn-retry:focus-visible,
+.category-btn:focus-visible,
+.page-num:focus-visible,
+.btn-prev:focus-visible,
+.btn-next:focus-visible,
+.api-status-badge:focus-visible {
+  outline: 3px solid rgba(15, 118, 110, 0.38);
+  outline-offset: 3px;
 }
 
 .pagination {
@@ -409,6 +439,47 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.72);
+}
+
+.no-results {
+  padding: 54px 24px;
+}
+
+.no-results h2 {
+  margin: 10px 0 8px;
+  font-family: 'Fraunces', serif;
+  font-size: 1.6rem;
+}
+
+.no-results p {
+  max-width: 430px;
+  margin: 0 auto 18px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.empty-icon {
+  color: var(--teal);
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.btn-clear {
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  background: rgba(15, 118, 110, 0.1);
+  color: var(--teal-strong);
+  border-radius: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.footer-note {
+  padding: 22px 0 4px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
 }
 
 .error-message {
@@ -489,6 +560,17 @@
 
   .sort-select {
     min-width: 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

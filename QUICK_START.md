@@ -1,15 +1,9 @@
 # WordPress Archive - Quick Start Guide
 
-## Project Created! 🎉
+## Start the project locally
 
-Your WordPress theme/plugin archive web application is now ready to use!
-
-## Current Status
-
-- ✅ Backend: Running on `http://localhost:5001`
-- ✅ Frontend: Running on `http://localhost:5173`
-- ✅ Database: PostgreSQL (wp_archive) with sample data
-- ✅ Sample Data: 9 WordPress themes and plugins loaded
+This guide describes how to run the app; the services and database are not started automatically.
+For prerequisites, environment variables, and Docker setup, see the main [README](README.md).
 
 ## Access the Application
 
@@ -89,13 +83,13 @@ curl 'http://localhost:5001/api/items/trending/items?limit=5'
 ### Run Everything
 Terminal 1 (Backend):
 ```bash
-cd /Users/coder/SRC/wp-archive/backend
+cd backend
 npm start
 ```
 
 Terminal 2 (Frontend):
 ```bash
-cd /Users/coder/SRC/wp-archive/frontend
+cd frontend
 npm run dev
 ```
 
