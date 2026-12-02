@@ -2,6 +2,14 @@ const express = require('express');
 const router = express.Router();
 const { query } = require('../db');
 
+const sortOrders = {
+  updated: 'updated_at DESC',
+  rating: 'rating DESC NULLS LAST, updated_at DESC',
+  downloads: 'download_count DESC NULLS LAST, updated_at DESC',
+  'name-asc': 'name ASC',
+  'name-desc': 'name DESC'
+};
+
 // Get items with pagination, search, and filtering
 router.get('/', async (req, res) => {
   try {
@@ -9,6 +17,9 @@ router.get('/', async (req, res) => {
     const limit = parseInt(req.query.limit) || 50;
     const search = req.query.search || '';
     const category = req.query.category;
+    const sortOrder = Object.prototype.hasOwnProperty.call(sortOrders, req.query.sort)
+      ? sortOrders[req.query.sort]
+      : sortOrders.updated;
 
     const offset = (page - 1) * limit;
 
@@ -34,7 +45,7 @@ router.get('/', async (req, res) => {
     const total = parseInt(countResult.rows[0].total);
 
     // Get paginated results
-    const itemsQuery = baseQuery + ' ORDER BY updated_at DESC LIMIT $' + (params.length + 1) + ' OFFSET $' + (params.length + 2);
+    const itemsQuery = baseQuery + ' ORDER BY ' + sortOrder + ' LIMIT $' + (params.length + 1) + ' OFFSET $' + (params.length + 2);
     params.push(limit, offset);
 
     const result = await query(itemsQuery, params);

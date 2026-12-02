@@ -1,15 +1,23 @@
 export default function ItemCard({ item }) {
+  const rating = Number(item.rating);
+  const description = item.description?.trim() || 'No description available yet.';
+  const hasMoreDescription = description.length > 120;
+
   return (
-    <div className="item-card">
+    <article className="item-card">
       <div className="item-card-header">
-        <h3>{item.name}</h3>
+        <h2>{item.name}</h2>
       </div>
       <div className="item-card-body">
-        <p className="description">{item.description?.substring(0, 100)}...</p>
+        <p className="description">
+          {hasMoreDescription ? `${description.slice(0, 120).trimEnd()}…` : description}
+        </p>
         <div className="meta">
-          <span className="author">By {item.author}</span>
-          {item.rating > 0 && (
-            <span className="rating">★ {item.rating.toFixed(1)}</span>
+          <span className="author">By {item.author || 'WordPress community'}</span>
+          {Number.isFinite(rating) && rating > 0 && (
+            <span className="rating" aria-label={`Rated ${rating.toFixed(1)} out of 5`}>
+              ★ {rating.toFixed(1)}
+            </span>
           )}
         </div>
       </div>
@@ -23,6 +31,6 @@ export default function ItemCard({ item }) {
           View on WordPress.org
         </a>
       </div>
-    </div>
+    </article>
   );
 }

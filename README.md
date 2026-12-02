@@ -162,10 +162,12 @@ API will be available at `http://localhost:5001`.
 
 - `GET /api`
 - `GET /api/health`
-- `GET /api/items?page=1&limit=50&search=&category=`
+- `GET /api/items?page=1&limit=50&search=&category=&sort=updated`
 - `GET /api/items/:id`
 - `GET /api/items/trending/items?limit=5`
 - `GET /api/categories`
+
+The items endpoint supports `sort=updated`, `sort=rating`, `sort=downloads`, `sort=name-asc`, and `sort=name-desc`.
 
 ## CI
 
